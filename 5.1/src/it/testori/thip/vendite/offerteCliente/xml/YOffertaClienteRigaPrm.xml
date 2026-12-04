@@ -123,6 +123,14 @@
 				resourceFile="it.testori.thip.vendite.offerteCliente.resources.YOffertaClienteRigaPrm"
 				resourceID="YSbloccaArticolo" onclick="sbloccaArticolo()" />
 		</td>
+		<!-- Fix 72796 inizio -->
+		<td nowrap="true">
+			<label classHdr="YOffertaClienteRigaPrm" classAD="YStatoCambioArticolo" />
+		</td>
+		<td valign="top">
+			<combobox name="YStatoCambioArticolo" classAD="YStatoCambioArticolo" />
+		</td>
+		<!-- Fix 72796 fine -->
 		<td valign="top" style="display:none;">
 			<input type="hidden" id="CambioArticoloGUI"
 				name="CambioArticoloGUI" value="N" />

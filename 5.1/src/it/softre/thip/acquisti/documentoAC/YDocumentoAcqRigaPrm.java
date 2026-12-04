@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.thera.thermfw.base.Trace;
+import com.thera.thermfw.common.ErrorMessage; // Fix 72XXX
 import com.thera.thermfw.persist.*;
 
 import it.testori.thip.base.articolo.YArticolo;
@@ -16,6 +17,7 @@ import it.testori.thip.magazzino.generalemag.CreaLottiTestoriUtils;
 import it.thera.thip.acquisti.documentoAC.*;
 import it.thera.thip.base.articolo.ArticoloDatiMagaz;
 import it.thera.thip.base.azienda.Azienda;
+import it.thera.thip.base.comuniVenAcq.AzioneMagazzino; // Fix 72XXX
 import it.thera.thip.base.comuniVenAcq.DocumentoOrdineRiga;
 import it.thera.thip.base.comuniVenAcq.DocumentoOrdineRigaLotto;
 import it.thera.thip.base.comuniVenAcq.DocumentoRigaLotto;
@@ -51,6 +53,7 @@ import it.testori.thip.vendite.generaleVE.web.SelezioneMultiplaLottoTestori;
  * 72320	28/01/2026	DSSOF3	 Generazione riga secondaria da modello, se su articolo ce' flag 'Floor stock C/Lav' allora non genero la riga, conto lavoro pezze, gestione lotti in caso di lotto subbio inesistente.
  * 72492	19/05/2026	DSSOF3	 Selezione multipla lotto.
  * 72572	09/07/2026	DSSOF3	 Nuovo metodo per reperimento lotto dummy.
+ * 72XXX 	04/12/2026  DSSOF3	 Quadratura lotti nei rientri da conto lavoro.
  */
 
 public class YDocumentoAcqRigaPrm extends DocumentoAcqRigaPrm {
@@ -362,6 +365,87 @@ public class YDocumentoAcqRigaPrm extends DocumentoAcqRigaPrm {
 		return lotti;
 	}
 	//72492 >
+
+	// Fix 72XXX inizio
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Override
+	public ErrorMessage checkQuadraturaLotti() {
+		if (isOnDB() && getLavEsterna()
+				&& ((DocumentoAcquisto)getTestata()).getCausale().getAzioneMagazzino() == AzioneMagazzino.ENTRATA) {
+			ArrayList arr1 = (ArrayList)this.getRigheLotto();
+			if (getArticolo().getArticoloDatiMagaz().isArticLotto()){
+				ArrayList arr = new ArrayList();
+				for(int j=0; j<arr1.size(); j++){
+					DocumentoRigaLotto rigalotto = (DocumentoRigaLotto)arr1.get(j);
+					if (rigalotto!=null)
+						if (getStatoAvanzamento()==StatoAvanzamento.DEFINITIVO &&
+						rigalotto.getIdLotto() != null &&
+						!rigalotto.getIdLotto().equals(Lotto.LOTTO_DUMMY)){
+							arr.add(rigalotto);
+						}
+						else if (getStatoAvanzamento()!=StatoAvanzamento.DEFINITIVO || isControlloLottoDummyDaEscludere()){
+							arr.add(rigalotto);
+						}
+				}
+				Map mLotto = caricaLeQuantitaLotto(arr);
+				Map mQuantita = cariaLeQuantitaBig();
+				String valCtrl = "1";
+				if (getStatoAvanzamento()==StatoAvanzamento.DEFINITIVO && !this.isCollegataAMagazzino()) {
+					valCtrl = "2";
+				}else if (getStatoAvanzamento()==StatoAvanzamento.DEFINITIVO && this.isCollegataAMagazzino()) {
+					valCtrl = "3";
+				}
+
+				//..Se le quantita' non sono uguali le sistemo io portando la somma dei lotti sulla riga
+				List tot = (ArrayList)mLotto.get(valCtrl);
+				if (!controlloQuadraturaQuantita((QuantitaInUMRif)mQuantita.get(valCtrl),tot)) {
+					QuantitaInUMRif totListaSpedita = new QuantitaInUMRif();
+					QuantitaInUMRif zero = new QuantitaInUMRif();
+					zero.azzera();
+					totListaSpedita.azzera();
+					for (int i=0; i<tot.size(); i++){
+						if (tot.get(i)!=null){
+							QuantitaInUMRif qta = (QuantitaInUMRif)tot.get(i);
+							if (qta!=null && qta.compareTo(zero)!=0)
+								totListaSpedita = totListaSpedita.add(qta);
+						}
+					}
+					if(totListaSpedita.getQuantitaInUMRif().compareTo(BigDecimal.ZERO) > 0)
+						setQtaInUMAcq(totListaSpedita.getQuantitaInUMRif());
+					if(totListaSpedita.getQuantitaInUMPrm().compareTo(BigDecimal.ZERO) > 0)
+						setQtaInUMPrm(totListaSpedita.getQuantitaInUMPrm());
+				}
+			}
+		}
+		return super.checkQuadraturaLotti();
+	}
+
+	@SuppressWarnings("rawtypes")
+	public boolean controlloQuadraturaQuantita(QuantitaInUMRif big, List tot){
+
+		QuantitaInUMRif totale = new QuantitaInUMRif();
+		totale.azzera();
+		if (big!=null && big.compareTo(totale)!=0)
+			totale = big;
+
+
+		QuantitaInUMRif totListaSpedita = new QuantitaInUMRif();
+		QuantitaInUMRif zero = new QuantitaInUMRif();
+		zero.azzera();
+		totListaSpedita.azzera();
+		for (int i=0; i<tot.size(); i++){
+			if (tot.get(i)!=null){
+				QuantitaInUMRif qta = (QuantitaInUMRif)tot.get(i);
+				if (qta!=null && qta.compareTo(zero)!=0)
+					totListaSpedita = totListaSpedita.add(qta);
+			}
+		}
+
+		if (totale.compareTo(totListaSpedita)!= 0)
+			return false;
+		return true;
+	}
+	// Fix 72XXX fine
 
 	@Override
 	public boolean hasGestioneAFloorStock(AttivitaEsecMateriale attMateriale) {

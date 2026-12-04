@@ -23,6 +23,7 @@ import com.thera.thermfw.base.*;
  * 72013	24/06/2025	DSSOF3	 Aggiunta colonne
  * 72016	26/06/2025	DSSOF3	 Aggiunta colonna
  * 72280	10/01/2026	DSSOF3	 Aggiunto valore offerta in valuta aziendale
+ * 72796    04/12/2026  DSSOF3	 Aggiunta colonna stato di controllo cambio articolo
  */
 
 public class YOffertaClienteRigaPrmTM extends OffertaClienteRigaPrmTM {
@@ -48,6 +49,10 @@ public class YOffertaClienteRigaPrmTM extends OffertaClienteRigaPrmTM {
 	public static final String ID_AREA_APPLICATIVA = "R_AREA_APPLICATIVA";
 	
 	public static final String YVLR_OFF_VA = "YVLR_OFF_VA"; //72280
+
+	// Fix 72796 inizio
+	public static final String STATO_CAMBIO_ART = "STATO_CAMBIO_ART";
+	// Fix 72796 fine
 
 	public static final String TABLE_NAME_EXT = SystemParam.getSchema("THIPPERS") + "YOFF_VEN_RIG_PRM";
 
@@ -79,6 +84,10 @@ public class YOffertaClienteRigaPrmTM extends OffertaClienteRigaPrmTM {
 		addAttributeOnTable("IdAreaApplicativa", ID_AREA_APPLICATIVA, TABLE_NAME_EXT);
 		
 		addAttributeOnTable("YValoreOffertoVA", YVLR_OFF_VA, TABLE_NAME_EXT); //72280
+
+		// Fix 72796 inizio
+		addAttributeOnTable("YStatoCambioArticolo", STATO_CAMBIO_ART, TABLE_NAME_EXT);
+		// Fix 72796 fine
 
 		getColumn(TABLE_NAME_EXT, ID_DET_RIGA_OFF).excludeFromUpdate();
 		getColumn(TABLE_NAME_EXT, ID_DET_RIGA_OFF).excludeFromInsert();

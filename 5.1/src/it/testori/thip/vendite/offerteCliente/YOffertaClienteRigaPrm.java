@@ -50,6 +50,7 @@ import it.thera.thip.base.generale.UnitaMisura;
  * 72104	02/09/2025	DSSOF3	 Gestione cambio articolo in riga esistente
  * 72280	10/01/2026	DSSOF3	 Aggiunto valore offerta in valuta aziendale
  * 72562	03/07/2026	DSSOF3	 Gestione aggiornamento articolo/articolo cliente se cliente gestisce bonifico pezza e articolo e' una pezza.
+ * 72796    04/12/2026   DSSOF3	 Stato di controllo cambio articolo
  */
 
 public class YOffertaClienteRigaPrm extends OffertaClienteRigaPrm {
@@ -61,6 +62,13 @@ public class YOffertaClienteRigaPrm extends OffertaClienteRigaPrm {
 			+ "AND "+YOffertaClienteRigaPrmTM.ID_NUMERO_OFF+" = ? "
 			+ "AND "+YOffertaClienteRigaPrmTM.ID_RIGA_OFF+" = ?";
 	public static CachedStatement cUpdateValoreOffertoVA = new CachedStatement(STMT_UPDATE_VLR_OFF_VA);
+
+	//72796 <
+	public static final char CAMBIO_ARTICOLO_NON_SIGNIFICATIVO = '0';
+	public static final char CAMBIO_ARTICOLO_DA_CONTROLLARE = '1';
+	public static final char CAMBIO_ARTICOLO_CONTROLLATO = '2';
+	protected char iYStatoCambioArticolo = CAMBIO_ARTICOLO_NON_SIGNIFICATIVO;
+	//72796 >
 
 	protected BigDecimal iMarkup;
 
@@ -177,6 +185,17 @@ public class YOffertaClienteRigaPrm extends OffertaClienteRigaPrm {
 	public void setCambioArticoloGUI(boolean iCambioArticoloGUI) {
 		this.iCambioArticoloGUI = iCambioArticoloGUI;
 	}
+
+	//72796 <
+	public char getYStatoCambioArticolo() {
+		return iYStatoCambioArticolo;
+	}
+
+	public void setYStatoCambioArticolo(char statoCambioArticolo) {
+		iYStatoCambioArticolo = statoCambioArticolo;
+		setDirty();
+	}
+	//72796 >
 
 	public BigDecimal getPrezzoEuro() {
 		return iPrezzoEuro;
@@ -296,6 +315,11 @@ public class YOffertaClienteRigaPrm extends OffertaClienteRigaPrm {
 		if(!isOnDB() && getIdAreaApplicativa() == null) {
 			setIdAreaApplicativa(getArticolo().getIdClasseD());
 		}
+		//72796 <
+		if (isCambioArticoloGUI()) {
+			setYStatoCambioArticolo(CAMBIO_ARTICOLO_DA_CONTROLLARE);
+		}
+		//72796 >
 		int rc = super.save();
 		if(rc > 0 && isOnDB()) {
 			//72280
