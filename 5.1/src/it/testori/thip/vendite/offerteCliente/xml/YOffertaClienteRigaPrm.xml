@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<customization>
+	<formcustomization customizePosition="ELEMENT"
+		customizeName="10" elementAD="PrezzoExtra">
+		<!-- CUST_ADD </td> -->
+		<td nowrap="true">
+			<label classHdr="YOffertaClienteRigaPrm" classAD="Markup"></label>
+		</td>
+		<td valign="top">
+			<textinput classAD="Markup" name="Markup"
+				onBlur="ricalcolaMarkup(this)" />
+		</td>
+		<td nowrap="true">
+			<label classHdr="YOffertaClienteRigaPrm"
+				classAD="YCostoUnitario"></label>
+		</td>
+		<td valign="top">
+			<textinput classAD="YCostoUnitario" name="YCostoUnitario"
+				onBlur="ricalcolaMarkup(this)" />
+			<!-- CUST_START_REM -->
+		</td>
+		<!-- CUST_END_REM -->
+	</formcustomization>
+	<!-- 71997 11/06/2025 DSSOF3 Aggiunta data Pianificazione -->
+	<formcustomization customizePosition="ELEMENT"
+		customizeName="13" elementAD="SettConsegnaConfermata">
+		<!-- CUST_ADD </td> </tr> -->
+		<tr>
+			<td valign="top">
+				<label classHdr="YOffertaClienteRigaPrm"
+					classAD="DataPianificazione" />
+			</td>
+			<td style="width:15px;"></td>
+			<td>
+				<textinput name="DataPianificazione"
+					classAD="DataPianificazione" showCalendarBtn="yes" />
+				<!-- CUST_START_REM -->
+			</td>
+		</tr>
+		<!-- CUST_END_REM -->
+	</formcustomization>
+	<formcustomization customizePosition="END_TAB"
+		customizeName="19" tabbedName="MainTabbed" tabName="GeneraleTab">
+		<table border="0" cellpadding="0" cellspacing="4">
+			<tr>
+				<td width="40%"></td>
+				<td nowrap="true">
+					<label classHdr="YOffertaClienteRigaPrm"
+						classAD="ValoreNominale"></label>
+				</td>
+				<td valign="top">
+					<textinput classAD="ValoreNominale" name="ValoreNominale" />
+				</td>
+				<td nowrap="true">
+					<label classHdr="YOffertaClienteRigaPrm"
+						classAD="ConfidenceFactor"></label>
+				</td>
+				<td valign="top">
+					<textinput classAD="ConfidenceFactor"
+						name="ConfidenceFactor" onChange="calcolaValorePesato()" />
+				</td>
+				<td nowrap="true">
+					<label classHdr="YOffertaClienteRigaPrm"
+						classAD="ValorePesato"></label>
+				</td>
+				<td valign="top">
+					<textinput classAD="ValorePesato" name="ValorePesato" />
+				</td>
+			</tr>
+			<!-- Fix 72016 -->
+			<tr>
+				<td></td>
+				<td nowrap="true">
+					<label classHdr="YOffertaClienteRigaPrm"
+						classAD="Riferimento"></label>
+				</td>
+				<td valign="top">
+					<textinput classAD="Riferimento" name="Riferimento" />
+				</td>
+			</tr>
+			<!-- Fix 72016 -->
+			<tr>
+				<td></td>
+				<td nowrap="true">
+					<label classHdr="YOffertaClienteRigaPrm"
+						classAD="LunghezzaRichiesta"></label>
+				</td>
+				<td valign="top">
+					<textinput classAD="LunghezzaRichiesta"
+						name="LunghezzaRichiesta" />
+				</td>
+			</tr>
+			<tr>
+				<td></td>
+				<td nowrap="true">
+					<label classHdr="YOffertaClienteRigaPrm"
+						classAD="AltezzaRichiesta"></label>
+				</td>
+				<td valign="top">
+					<textinput classAD="AltezzaRichiesta"
+						name="AltezzaRichiesta" />
+				</td>
+			</tr>
+			<tr>
+				<td></td>
+				<td>
+					<label classHdr="YOffertaClienteRigaPrm"
+						classRD="AreaApplicativa"></label>
+				</td>
+				<td>
+					<multisearchform name="AreaApplicativa"
+						classRD="AreaApplicativa" />
+				</td>
+			</tr>
+		</table>
+	</formcustomization>
+	<!-- 72104 -->
+	<formcustomization customizePosition="ELEMENT"
+		customizeName="10" elementAD="RMagazzino.Descrizione.Descrizione">
+		<!-- CUST_ADD </td> -->
+		<td valign="top">
+			<button name="YSbloccaArticolo" id="YSbloccaArticolo"
+				resourceFile="it.testori.thip.vendite.offerteCliente.resources.YOffertaClienteRigaPrm"
+				resourceID="YSbloccaArticolo" onclick="sbloccaArticolo()" />
+		</td>
+		<td valign="top" style="display:none;">
+			<input type="hidden" id="CambioArticoloGUI"
+				name="CambioArticoloGUI" value="N" />
+			<!-- CUST_START_REM -->
+		</td>
+		<!-- CUST_END_REM -->
+	</formcustomization>
+	<!-- 72104 -->
+	<formcustomization customizePosition="ELEMENT"
+		customizeName="10" elementAD="PrezzoConcordato">
+		<!-- CUST_ADD </td> -->
+		<td nowrap="true">
+			<label classHdr="YOffertaClienteRigaPrm" classAD="PrezzoEuro"></label>
+		</td>
+		<td valign="top">
+			<textinput classAD="PrezzoEuro" name="PrezzoEuro" />
+			<!-- CUST_START_REM -->
+		</td>
+		<!-- CUST_END_REM -->
+	</formcustomization>
+</customization>
